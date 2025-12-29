@@ -65,96 +65,63 @@ The system can detect the following fabric defect classes:
 ### Dependencies
 
 ```bash
-
 # Install Python dependencies
-
-pip3installnumpyopencv-pythonpycuda
-
+pip3 install numpy opencv-python pycuda
 
 # For web interface (optional)
-
-pip3installflask
-
+pip3 install flask
 
 # For video processing (if needed)
-
-pip3installmoviepy
-
+pip3 install moviepy
 ```
 
 ### Model Setup
 
 1. Place your TensorRT engine file in the `models/` directory:
 
-   ```bash
-
    ```
-
-models/
-
-├── model.engine          # Your TensorRT engine file
-
-└── best_model_*.engine   # Alternative model files
-
-```
+   models/
+   ├── model.engine          # Your TensorRT engine file
+   └── best_model_*.engine   # Alternative model files
+   ```
 
 
 2. Convert your YOLOv8 model to TensorRT:
 
    ```bash
-
-# Example conversion (adjustpathsasneeded)
-
-trtexec --onnx=model.onnx--saveEngine=models/model.engine--fp16
-
-```
+   # Example conversion (adjust paths as needed)
+   trtexec --onnx=model.onnx --saveEngine=models/model.engine --fp16
+   ```
 
 ## 🚀 Quick Start
 
 ### Single Image Detection
 
 ```bash
-
-/usr/bin/python3.6inference/trt_single_image.py\
-
+/usr/bin/python3.6 inference/trt_single_image.py \
     --image test.jpg \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --output result.jpg
-
 ```
 
 ### Real-time RTSP Stream
 
 ```bash
-
-/usr/bin/python3.6inference/rtsp_inference.py\
-
+/usr/bin/python3.6 inference/rtsp_inference.py \
     --rtsp "rtsp://admin:password@192.168.1.100:554/stream" \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --save \
-
---outputoutput
-
+    --output output
 ```
 
 ### Fast Camera Inference (Maximum FPS)
 
 ```bash
-
-/usr/bin/python3.6inference/camera_inference_fast.py\
-
+/usr/bin/python3.6 inference/camera_inference_fast.py \
     --camera 0 \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --skip 2 \
-
---outputdetections_fast
-
+    --output detections_fast
 ```
 
 ## 📖 Usage Examples
@@ -164,74 +131,46 @@ trtexec --onnx=model.onnx--saveEngine=models/model.engine--fp16
 **Standard Mode (with real-time visualization):**
 
 ```bash
-
-/usr/bin/python3.6inference/rtsp_inference.py\
-
+/usr/bin/python3.6 inference/rtsp_inference.py \
     --rtsp "rtsp://admin:Admin321@192.168.1.108:554/cam/realmonitor?channel=1&subtype=1" \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --conf 0.3 \
-
---save\
-
+    --save \
     --output output
-
 ```
 
 **Fast Mode (no drawing, saves JSON for post-processing):**
 
 ```bash
-
-/usr/bin/python3.6inference/rtsp_inference_fast.py\
-
+/usr/bin/python3.6 inference/rtsp_inference_fast.py \
     --rtsp rtsp://admin:admin@192.168.42.1:554/live \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --output detections_raw \
-
---no-save-frames# Skip saving frames for maximum speed
-
+    --no-save-frames  # Skip saving frames for maximum speed
 ```
 
 **Post-process saved detections:**
 
 ```bash
-
-/usr/bin/python3.6inference/postprocess_detections.py\
-
+/usr/bin/python3.6 inference/postprocess_detections.py \
     --input detections_raw \
-
---outputdetections_annotated
-
+    --output detections_annotated
 ```
 
 ### 2. USB Camera Inference
 
 ```bash
-
 # Standard camera (index 0)
-
-/usr/bin/python3.6inference/camera_inference_fast.py\
-
+/usr/bin/python3.6 inference/camera_inference_fast.py \
     --camera 0 \
-
---enginemodels/model.engine
-
+    --engine models/model.engine
 
 # With frame skipping (process every 3rd frame)
-
-/usr/bin/python3.6inference/camera_inference_fast.py\
-
+/usr/bin/python3.6 inference/camera_inference_fast.py \
     --camera 0 \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --skip 3 \
-
---buffer20
-
+    --buffer 20
 ```
 
 ### 3. Video File Processing
@@ -239,66 +178,42 @@ trtexec --onnx=model.onnx--saveEngine=models/model.engine--fp16
 **Command-line:**
 
 ```bash
-
-/usr/bin/python3.6inference/video_inference.py\
-
+/usr/bin/python3.6 inference/video_inference.py \
     --video input_video.mp4 \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --output output_video.mp4 \
-
---export-json# Export detections to JSON
-
+    --export-json  # Export detections to JSON
 ```
 
 **Web Interface:**
 
 ```bash
-
 # Start web server
-
-/usr/bin/python3.6inference/video_upload_server.py\
-
+/usr/bin/python3.6 inference/video_upload_server.py \
     --host 0.0.0.0 \
-
---port5000
-
+    --port 5000
 
 # Open browser: http://jetson-ip:5000
-
 # Upload video through web interface
-
 ```
 
 ### 4. Batch Image Processing
 
 ```bash
-
-/usr/bin/python3.6inference/batch_inference.py\
-
+/usr/bin/python3.6 inference/batch_inference.py \
     --input images/ \
-
---enginemodels/model.engine\
-
+    --engine models/model.engine \
     --output results/ \
-
---conf0.3
-
+    --conf 0.3
 ```
 
 ### 5. Multi-Camera Support
 
 ```bash
-
 # Auto-detect camera type (MJPEG, RTSP, USB)
-
-/usr/bin/python3.6inference/camera_inference_multi.py\
-
+/usr/bin/python3.6 inference/camera_inference_multi.py \
     --camera http://192.168.42.1/mjpeg \
-
---enginemodels/model.engine
-
+    --engine models/model.engine
 ```
 
 ## ⚡ Performance Optimization
@@ -429,9 +344,7 @@ codes/
 **Solution**: Use system Python 3.6:
 
 ```bash
-
-/usr/bin/python3.6<script_name># Not python3 or python
-
+/usr/bin/python3.6 <script_name>  # Not python3 or python
 ```
 
 ### RTSP Connection Issues
@@ -443,12 +356,8 @@ codes/
 1. Test stream connectivity:
 
    ```bash
-
+   /usr/bin/python3.6 utils/check_rtsp_stream.py --rtsp <your_rtsp_url>
    ```
-
-/usr/bin/python3.6 utils/check_rtsp_stream.py --rtsp <your_rtsp_url>
-
-```
 
 
 2. Try different RTSP options:
@@ -464,12 +373,8 @@ rtsp://user:pass@ip:port/stream?rtsp_transport=tcp&timeout=5000000
 3. Check camera IP:
 
    ```bash
-
+   /usr/bin/python3.6 utils/find_camera_ip.py
    ```
-
-/usr/bin/python3.6 utils/find_camera_ip.py
-
-```
 
 
 ### Low FPS Performance
